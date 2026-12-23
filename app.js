@@ -297,8 +297,8 @@
     document.head.appendChild(s);
   }
 
-  // 教員用のログイン画面は、アドレスの末尾に「#teacher」を付けたとき（例: https://○○.github.io/○○/#teacher）だけ出す
-  function isTeacherLogin() { return hasGoogle() && /^#teacher$/.test(location.hash || ''); }
+  // 教員用のログイン画面は、教員用の入口（teacher.html）か、アドレスの末尾に「#teacher」を付けたときだけ出す（例: https://○○.github.io/○○/teacher.html）
+  function isTeacherLogin() { return hasGoogle() && (window.TEACHER_ENTRY === true || /^#teacher$/.test(location.hash || '')); }
 
   window.addEventListener('hashchange', function () {   // ログイン画面のまま「#teacher」を付け外ししたときは、画面を切り替える
     if (!L.token() && document.querySelector('.page.login')) showLogin();

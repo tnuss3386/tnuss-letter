@@ -495,7 +495,7 @@ textarea.text-area { display: block; width: 100%; min-height: 100px; padding: 14
 .slot-table .row { padding: 9px 16px; min-height: 42px; }
 .slot-table .time { flex: none; width: 6em; font-variant-numeric: tabular-nums; font-weight: 700; font-size: .94rem; }
 .slot-table .who { flex: 1; min-width: 0; font-size: .94rem; }
-.slot-table .who.empty { color: var(--label-3); }
+.slot-table .who.empty { color: var(--label-3); padding: 0; text-align: left; } /* 「該当なし」用の .empty の余白を打ち消す */
 details.disclosure > summary { list-style: none; cursor: pointer; }
 details.disclosure > summary::-webkit-details-marker { display: none; }
 details.disclosure[open] > summary .chev { transform: rotate(90deg); }
