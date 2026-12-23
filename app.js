@@ -781,6 +781,10 @@
         '<div class="group-footer">' + pushNote + '</div></div>';
     } else if (st === 'needs-install') {
       body += '<div class="section"><div class="banner">' + L.icon('info') + '<div>通知を受け取るには、ホーム画面に追加したアプリから開いてください。</div></div></div>';
+    } else if (st === 'unsupported') {
+      body += '<div class="section"><div class="banner warn">' + L.icon('info') + '<div>この端末・アプリでは、通知を使えません。ホーム画面に追加したアプリ、または Chrome / Safari で開いてください（LINE などの中のブラウザでは使えません）。</div></div></div>';
+    } else if (st === 'unconfigured' && S.role === 'teacher') {
+      body += '<div class="section"><div class="banner warn">' + L.icon('info') + '<div>通知の設定が、このアプリに入っていません。管理者に、config.js（GitHub）の FIREBASE_CONFIG と VAPID_KEY を確認してもらってください。</div></div></div>';
     } else if (st === 'denied') {
       body += '<div class="section"><div class="banner warn">' + L.icon('info') + '<div>通知がブロックされています。端末の設定で、このアプリの通知を許可してください。</div></div></div>';
     }
