@@ -180,7 +180,7 @@
 
   L.acts.pushOn = function (el) {
     el.disabled = true;
-    window.LetterPush.enable(L.api, L.token()).then(function (res) {
+    window.LetterPush.enable(L.api, L.token(), 'parent').then(function (res) {
       if (res.ok) { L.ui.toast('通知をオンにしました'); L.render(null, true); return; }
       el.disabled = false;
       L.ui.toast(res.reason === 'server' ? res.error : (res.reason === 'denied' || res.reason === 'default') ? '通知が許可されませんでした' : '通知の設定に失敗しました', true);

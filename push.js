@@ -4,6 +4,7 @@
 
   var FB_VERSION = '10.12.2';
   var TOKEN_KEY = 'letterFcmToken';
+  var OWNER_KEY = 'letterFcmOwner';   // 登録した人の種類（parent / teacher）。同じスマホで保護者と先生を切り替えたときに、登録し直すため
   var SW_PATH = 'push-scope/sw-push.js';
   var SW_SCOPE = 'push-scope/';
 
@@ -24,7 +25,14 @@
     try {
       if (op === 'get') return localStorage.getItem(TOKEN_KEY);
       if (op === 'set') localStorage.setItem(TOKEN_KEY, v);
-      if (op === 'remove') localStorage.removeItem(TOKEN_KEY);
+      if (op === 'remove') { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(OWNER_KEY); }
+    } catch (e) {}
+    return null;
+  }
+  function owner(op, v) {
+    try {
+      if (op === 'get') return localStorage.getItem(OWNER_KEY);
+      if (op === 'set' && v) localStorage.setItem(OWNER_KEY, v);
     } catch (e) {}
     return null;
   }
@@ -84,7 +92,7 @@
   }
 
   // 「通知をオンにする」ボタンから呼ぶ（許可ダイアログはボタン操作の直後でないと出ない）
-  function enable(api, sessionToken) {
+  function enable(api, sessionToken, who) {
     return Notification.requestPermission().then(function (perm) {
       if (perm !== 'granted') return { ok: false, reason: perm };
       return obtainToken().then(function (fcmToken) {
@@ -92,6 +100,7 @@
         return api('registerPush', { token: sessionToken, fcmToken: fcmToken }).then(function (res) {
           if (!res.ok) return { ok: false, reason: 'server', error: res.error };
           store('set', fcmToken);
+          owner('set', who);
           return { ok: true };
         });
       });
@@ -101,13 +110,13 @@
   }
 
   // 起動時に、登録内容が最新か確かめる（トークンが変わっていれば登録し直す）
-  function sync(api, sessionToken) {
+  function sync(api, sessionToken, who) {
     if (status() !== 'on') return Promise.resolve();
     return obtainToken().then(function (fcmToken) {
       if (!fcmToken) return;
-      if (fcmToken !== store('get')) {
+      if (fcmToken !== store('get') || (who && owner('get') !== who)) {
         return api('registerPush', { token: sessionToken, fcmToken: fcmToken }).then(function (res) {
-          if (res.ok) store('set', fcmToken);
+          if (res.ok) { store('set', fcmToken); owner('set', who); }
         });
       }
     }).catch(function () {});

@@ -157,8 +157,8 @@
       }
       updateBadge();
       if (!hadCache) openFromHash();
-      if (state.role === 'parent' && window.LetterPush && window.LetterPush.status() === 'on') {
-        setTimeout(function () { window.LetterPush.sync(L.api, L.token()); }, 2500);
+      if ((state.role === 'parent' || state.role === 'teacher') && window.LetterPush && window.LetterPush.status() === 'on') {
+        setTimeout(function () { window.LetterPush.sync(L.api, L.token(), state.role); }, 2500);
       }
     }).catch(function () {
       if (hadCache) setOffline(true);
@@ -768,14 +768,17 @@
 
   L.acts.account = function () {
     var push = window.LetterPush;
-    var st = S.role === 'parent' && push ? push.status() : 'unconfigured';
+    var st = (S.role === 'parent' || S.role === 'teacher') && push ? push.status() : 'unconfigured';
+    var pushNote = S.role === 'teacher'
+      ? '承認待ちの投稿（管理者）、承認・差し戻しの結果（投稿した先生）、ほかの先生の投稿を、すぐにお知らせします。'
+      : '1日1回、新しい連絡があった日にまとめてお知らせします。「緊急」の連絡は、すぐにお知らせします。';
     var body = '<div class="section"><div class="group">' +
       '<div class="row"><span class="row-icon">' + L.icon('person') + '</span><span class="row-main"><span class="row-label">' + esc(S.name) + '</span>' +
       '<span class="row-value">' + (S.role === 'teacher' ? '教員' : (S.child ? esc(L.fmt.cls(S.child)) : '')) + '</span></span></div></div></div>';
     if (st === 'off' || st === 'on') {
       body += '<div class="section"><div class="group"><label class="row"><span class="row-icon" style="background:var(--red)">' + L.icon('bell') + '</span>' +
-        '<span class="row-label">新着をスマホに通知</span><span class="switch"><input type="checkbox" id="pushToggle"' + (st === 'on' ? ' checked' : '') + '><i></i></span></label></div>' +
-        '<div class="group-footer">1日1回、新しい連絡があった日にまとめてお知らせします。「緊急」の連絡は、すぐにお知らせします。</div></div>';
+        '<span class="row-label">' + (S.role === 'teacher' ? 'スマホに通知' : '新着をスマホに通知') + '</span><span class="switch"><input type="checkbox" id="pushToggle"' + (st === 'on' ? ' checked' : '') + '><i></i></span></label></div>' +
+        '<div class="group-footer">' + pushNote + '</div></div>';
     } else if (st === 'needs-install') {
       body += '<div class="section"><div class="banner">' + L.icon('info') + '<div>通知を受け取るには、ホーム画面に追加したアプリから開いてください。</div></div></div>';
     } else if (st === 'denied') {
@@ -792,7 +795,7 @@
     var tg = sheet.el.querySelector('#pushToggle');
     if (tg) tg.addEventListener('change', function () {
       tg.disabled = true;
-      var p = tg.checked ? push.enable(L.api, L.token()) : push.disable(L.api, L.token()).then(function () { return { ok: true }; });
+      var p = tg.checked ? push.enable(L.api, L.token(), S.role) : push.disable(L.api, L.token()).then(function () { return { ok: true }; });
       p.then(function (res) {
         tg.disabled = false;
         if (res.ok) { L.ui.toast(tg.checked ? '通知をオンにしました' : '通知をオフにしました'); render(null, true); return; }
@@ -811,7 +814,7 @@
       L.ui.confirm({ title: 'ログアウトしますか？', confirm: 'ログアウト', destructive: true }).then(function (ok) {
         if (!ok) return;
         sheet.close();
-        if (window.LetterPush && S.role === 'parent') window.LetterPush.disable(L.api, L.token());
+        if (window.LetterPush && (S.role === 'parent' || S.role === 'teacher')) window.LetterPush.disable(L.api, L.token());
         clearSession();
         showLogin();
       });
